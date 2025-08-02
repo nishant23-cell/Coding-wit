@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Assignment Submission Portal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #eef1f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+    h2 {
+      text-align: center;
+    }
+    input[type="email"] {
+      width: 100%;
+      padding: 0.75rem;
+      margin: 0.5rem 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      background-color: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      margin-top: 0.5rem;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #4338ca;
+    }
+    .toggle-link {
+      text-align: center;
+      margin-top: 1rem;
+      cursor: pointer;
+      color: #4f46e5;
+      text-decoration: underline;
+    }
+    .role-selection {
+      margin: 0.5rem 0;
+    }
+    .role-selection label {
+      margin-right: 1rem;
+    }
+    #dashboard {
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="auth-section">
+    <h2 id="form-title">Login</h2>
+    <input type="email" id="emailInput" placeholder="Enter your Gmail" required>
+
+    <div class="role-selection">
+      <label><input type="radio" name="role" value="student" checked> Student</label>
+      <label><input type="radio" name="role" value="professor"> Professor</label>
+    </div>
+
+    <button onclick="handleSubmit()">Login</button>
+    <div class="toggle-link" onclick="toggleMode()">Don't have an account? Create one</div>
+  </div>
+
+  <div class="container" id="dashboard" style="display: none;">
+    <h2>Welcome to the Dashboard!</h2>
+    <p>You are successfully logged in.</p>
+  </div>
+
+  <script>
+    let isLoginMode = true;
+
+    function toggleMode() {
+      isLoginMode = !isLoginMode;
+      document.getElementById("form-title").innerText = isLoginMode ? "Login" : "Create Account";
+      document.querySelector("button").innerText = isLoginMode ? "Login" : "Create Account";
+      document.querySelector(".toggle-link").innerText = isLoginMode 
+        ? "Don't have an account? Create one"
+        : "Already have an account? Login";
+      document.getElementById("emailInput").value = "";
+    }
+
+    function getSelectedRole() {
+      const radios = document.getElementsByName("role");
+      for (const radio of radios) {
+        if (radio.checked) return radio.value;
+      }
+      return null;
+    }
+
+    function handleSubmit() {
+      const email = document.getElementById("emailInput").value.trim();
+      const role = getSelectedRole();
+
+      if (!email.endsWith("@gmail.com")) {
+        alert("Only Gmail addresses are allowed.");
+        return;
+      }
+
+      const userKey = `user_${role}`;
+
+      if (isLoginMode) {
+        const savedEmail = localStorage.getItem(userKey);
+        if (email === savedEmail) {
+          document.getElementById("auth-section").style.display = "none";
+          document.getElementById("dashboard").style.display = "block";
+        } else {
+          alert("Gmail not found for selected role. Please create an account.");
+        }
+      } else {
+        localStorage.setItem(userKey, email);
+        alert(`Account created as ${role}. You can now log in.`);
+        toggleMode();
+      }
+    }
+  </script>
+</body>
+</html>
